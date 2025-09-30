@@ -1,0 +1,33 @@
+/* 外層滿版置中 */
+.auth-page {
+
+  /* 粗估扣掉 header/footer */
+  display: grid;
+  place-items: center;
+  align-items: center;
+}
+
+/* 放大容器，真正置中 */
+.auth-container {
+  width: 100%;
+  max-width: 100%;
+  /* 想再大改這裡 */
+  margin: 0 auto;
+}
+
+/* 卡片更寬、內距更舒服 */
+.auth-card {
+  border-radius: 16px;
+}
+
+.auth-card .card-body {
+  padding: clamp(24px, 3vw, 48px);
+}
+
+/* 右側插畫區 */
+.auth-illustration {
+  min-height: 500px;
+  height: 100%;
+  border-radius: 8px;
+  background: #e8f5e9 url('../../../../assets/backend/images/logo/login.png') center center / contain no-repeat;
+}

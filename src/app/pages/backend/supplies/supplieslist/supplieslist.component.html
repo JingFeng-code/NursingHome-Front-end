@@ -1,0 +1,316 @@
+<div class="app-wrapper">
+
+  <div class="app-content pt-3 p-md-3 p-lg-4">
+    <div class="container-xl">
+
+      <div class="row g-3 mb-4 align-items-center justify-content-between">
+        <div class="col-auto">
+          <h1 class="app-page-title mb-0">物品列表</h1>
+        </div>
+        <div class="col-auto">
+          <div class="page-utilities">
+            <div class="row g-2 justify-content-start justify-content-md-end align-items-center">
+              <div class="col-auto">
+                <form class="table-search-form row gx-1 align-items-center mb-3" (ngSubmit)="searchProducts()">
+                  <div class="col-auto">
+                    <input type="text" class="form-control" placeholder="請輸入關鍵字" [(ngModel)]="searchKeyword"
+                      name="searchKeyword" />
+                  </div>
+                  <div class="col-auto">
+                    <button type="submit" class="btn app-btn-secondary">查詢</button>
+                  </div>
+                  <!-- <select class="form-select w-auto">
+                    <option selected value="option-1">--類別--</option>
+                    <option value="option-2">醫藥品</option>
+                    <option value="option-3">保健品</option>
+                    <option value="option-4">日用品</option>
+                    <option value="option-5">辦公用品</option>
+                  </select> -->
+                </form>
+              </div><!--//col-->
+            </div><!--//row-->
+          </div><!--//table-utilities-->
+        </div><!--//col-auto-->
+      </div><!--//row-->
+
+
+      <div class="d-flex align-items-center mb-3">
+        <button class="app-btn-primary mb-4" data-bs-toggle="modal" data-bs-target="#addSuppliesModal"
+          (click)="resetNewProduct()">
+          新增品項
+        </button>
+
+        <button type="button" class="btn btn-outline-primary ms-auto" (click)="downloadTemplate()">
+          下載新增用Excel範本
+        </button>
+        <input type="file" class="form-control w-auto" accept=".xlsx" (change)="onFileSelected($event)">
+        <button type="button" class="btn btn-outline-success" [disabled]="!selectedFile" (click)="uploadExcel()">
+          批次匯入
+        </button>
+      </div>
+
+      <!-- 利用Modal新增品項 -->
+      <div class="modal fade" id="addSuppliesModal" data-bs-backdrop="static" tabindex="-1"
+        aria-labelledby="addSuppliesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+          <div class="modal-content">
+            <form (ngSubmit)="submitAddProduct()" #addSuppliesForm="ngForm">
+              <div class="modal-header">
+                <h5 class="modal-title" id="addSuppliesModalLabel">新增品項</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <!-- 物品名稱 -->
+                <div class="mb-3">
+                  <label for="suppliesProductName" class="form-label">物品名稱</label>
+                  <input type="text" id="suppliesProductName" class="form-control"
+                    [(ngModel)]="newProduct.suppliesProductName" name="suppliesProductName" required />
+                </div>
+                <!-- 供應商名稱 (下拉式選單) -->
+                <div class="mb-3">
+                  <label for="suppliesSupplierName" class="form-label">供應商名稱</label>
+                  <select id="suppliesSupplierName" class="form-select" [(ngModel)]="newProduct.supplierId"
+                    name="supplierId" required (change)="onSupplierChange($event)">
+                    <option [ngValue]="null" disabled selected>請選擇供應商</option>
+                    @for(supplier of suppliers;track $index)
+                    { <option [ngValue]="supplier.suppliesSupplierId">{{supplier.suppliesSupplierName}}</option> }
+                  </select>
+                </div>
+                <!-- 類別名稱 (下拉式選單) -->
+                <div class="mb-3">
+                  <label for="suppliesCategoryName" class="form-label">類別名稱</label>
+                  <select id="suppliesCategoryName" class="form-select" [(ngModel)]="newProduct.suppliesCategoryId"
+                    name="suppliesCategoryId" required (change)="onCategoryChange($event)">
+                    <option [ngValue]="null" disabled selected>請選擇類別</option>
+                    @for(category of categories;track $index)
+                    {<option [ngValue]="category.suppliesCategoryId">{{category.suppliesCategoryName}}</option>}
+                  </select>
+                </div>
+                <!-- 基本單位 -->
+                <div class="mb-3">
+                  <label for="quantityPerUnit" class="form-label">基本單位</label>
+                  <input type="text" id="quantityPerUnit" class="form-control" [(ngModel)]="newProduct.quantityPerUnit"
+                    name="quantityPerUnit" required />
+                </div>
+                <!-- 單價 -->
+                <div class="mb-3">
+                  <label for="pricePerUnit" class="form-label">單價</label>
+                  <input type="number" id="pricePerUnit" class="form-control" placeholder="0"
+                    [(ngModel)]="newProduct.pricePerUnit" name="pricePerUnit" required />
+                </div>
+                <!-- 剩餘數量 -->
+                <div class="mb-3">
+                  <label for="unitsInStock" class="form-label">剩餘數量</label>
+                  <input type="number" id="unitsInStock" class="form-control" placeholder="0"
+                    [(ngModel)]="newProduct.unitsInStock" name="unitsInStock" required />
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  取消
+                </button>
+                <button type="submit" class="btn btn-success" [disabled]="!addSuppliesForm.form.valid">
+                  儲存
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- 新增用Modal -->
+
+      <!-- 利用Modal修改品項 -->
+      <div class="modal fade" id="editSuppliesModal" data-bs-backdrop="static" tabindex="-1"
+        aria-labelledby="editSuppliesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+          <div class="modal-content">
+            <form (ngSubmit)="submitEditProduct()" #editSuppliesForm="ngForm">
+              <div class="modal-header">
+                <h5 class="modal-title" id="editSuppliesModalLabel">品項修改</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <!-- 物品名稱 -->
+                <div class="mb-3">
+                  <label for="editSuppliesProductName" class="form-label">物品名稱</label>
+                  <input type="text" id="editSuppliesProductName" class="form-control"
+                    [(ngModel)]="newProduct.suppliesProductName" name="editSuppliesProductName" required />
+                </div>
+                <!-- 供應商名稱 (下拉式選單) -->
+                <!-- 取得該品項的供應商編號 -->
+                <div class="mb-3">
+                  <input type="text" id="editSuppliesSupplierId" class="form-control"
+                    [(ngModel)]="newProduct.supplierId" name="editSuppliesSupplierId" required hidden />
+                </div>
+
+                <div class="mb-3">
+                  <label for="editSuppliesSupplierName" class="form-label">供應商名稱</label>
+                  <select id="editSuppliesSupplierName" class="form-select" [(ngModel)]="newProduct.supplierId"
+                    name="editSupplierId" (change)="onSupplierChange($event)">
+                    <option [ngValue]="null" disabled>請選擇供應商</option>
+                    @for(supplier of suppliers;track $index)
+                    { <option [ngValue]="supplier.suppliesSupplierId">{{supplier.suppliesSupplierName}}</option> }
+                  </select>
+                </div>
+                <!-- 類別名稱 (下拉式選單) -->
+                <!-- 取得該品項的類別編號 -->
+                <div class="mb-3">
+                  <input type="text" id="editSuppliesCategoryId" class="form-control"
+                    [(ngModel)]="newProduct.suppliesCategoryId" name="editSuppliesCategoryId" required hidden />
+                </div>
+                <div class="mb-3">
+                  <label for="editSuppliesCategoryName" class="form-label">類別名稱</label>
+                  <select id="editSuppliesCategoryName" class="form-select" [(ngModel)]="newProduct.suppliesCategoryId"
+                    name="editSuppliesCategoryId" (change)="onCategoryChange($event)" required>
+                    <option [ngValue]="null" disabled>請選擇類別</option>
+                    @for(category of categories;track $index)
+                    { <option [ngValue]="category.suppliesCategoryId">{{category.suppliesCategoryName}}</option> }
+                  </select>
+                </div>
+                <!-- 基本單位 -->
+                <div class="mb-3">
+                  <label for="editQuantityPerUnit" class="form-label">基本單位</label>
+                  <input type="text" id="editQuantityPerUnit" class="form-control"
+                    [(ngModel)]="newProduct.quantityPerUnit" name="editQuantityPerUnit" required />
+                </div>
+                <!-- 單價 -->
+                <div class="mb-3">
+                  <label for="editPricePerUnit" class="form-label">單價</label>
+                  <input type="number" id="editPricePerUnit" class="form-control" [(ngModel)]="newProduct.pricePerUnit"
+                    name="editPricePerUnit" required />
+                </div>
+                <!-- 剩餘數量 -->
+                <div class="mb-3">
+                  <label for="editUnitsInStock" class="form-label">剩餘數量</label>
+                  <input type="number" id="editUnitsInStock" class="form-control" [(ngModel)]="newProduct.unitsInStock"
+                    name="editUnitsInStock" required />
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  取消
+                </button>
+                <button type="submit" class="btn btn-success" [disabled]="!editSuppliesForm.form.valid">
+                  儲存
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- 修改用Modal -->
+
+      <!-- 利用Modal顯示詳細時間 -->
+      <div class="modal fade" id="suppliesDateModal" tabindex="-1" aria-labelledby="suppliesDateModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+          <div class="modal-content modal-dialog-scrollable">
+            <div class="modal-body">
+              <table class="table app-table-hover mb-0 text-center">
+                <thead>
+                  <tr>
+                    <th class="cell">有效期限</th>
+                    <th class="cell">剩餘數量</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- 顯示對應物品的時間資料 -->
+                  @for (date of selectedProductDates; track $index)
+                  {
+                  <tr>
+                    <td class="cell">{{date.expiryDate}}</td>
+                    <td class="cell">{{date.remainingStocks}}</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                取消
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 時間用Modal -->
+
+      <div class="tab-content" id="orders-table-tab-content">
+        <div class="tab-pane fade show active" id="orders-all">
+          <div class="app-card app-card-orders-table shadow-sm mb-5">
+            <div class="app-card-body">
+              <div class="table-responsive">
+                <table class="table app-table-hover mb-0 text-center">
+                  <thead>
+                    <tr>
+                      <th class="cell">物品編號</th>
+                      <th class="cell">物品名稱</th>
+                      <th class="cell">供應商名稱</th>
+                      <th class="cell">類別</th>
+                      <th class="cell">基本單位</th>
+                      <th class="cell">單價</th>
+                      <th class="cell">剩餘數量</th>
+                      <th class="cell"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- 顯示物料品項 -->
+                    @for (product of suppliesProducts;track $index)
+                    {
+                    <tr>
+                      <td class="cell">{{product.suppliesProductID}}</td>
+                      <td class="cell">{{product.suppliesProductName}}</td>
+                      <input type="hidden" name="hiddenSupplierId" [value]="product.supplierId" />
+                      <td class="cell"><span class="truncate">{{product.suppliesSupplierName}}</span></td>
+                      <input type="hidden" name="hiddenCategoryId" [value]="product.suppliesCategoryId" />
+                      <td class="cell">{{product.suppliesCategoryName}}</td>
+                      <td class="cell"><span class="cell-data">{{product.quantityPerUnit}}</span><span
+                          class="note"></span>
+                      </td>
+                      <td class="cell">${{product.pricePerUnit}}</td>
+                      <td class="cell">{{product.unitsInStock}}</td>
+                      <td class="cell">
+                        <button class="btn-sm app-btn-secondary" data-bs-toggle="modal"
+                          data-bs-target="#editSuppliesModal" (click)="editProduct(product)">
+                          品項修改
+                        </button>
+                        <button class="btn-sm app-btn-secondary" data-bs-toggle="modal"
+                          data-bs-target="#suppliesDateModal" (click)="showProductDate(product)">詳細時間</button>
+                      </td>
+                    </tr>
+                    }
+
+                  </tbody>
+                </table>
+              </div><!--//table-responsive-->
+
+            </div><!--//app-card-body-->
+          </div><!--//app-card-->
+          <nav class="app-pagination mt-3">
+            <ul class="pagination justify-content-center">
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <a class="page-link" (click)="changePage(currentPage - 1)">上一頁</a>
+              </li>
+
+              @for(page of getPageNumbers(); track $index) {
+              <li class="page-item" [class.active]="currentPage === page">
+                <button class="page-link" (click)="changePage(page)">{{ page }}</button>
+              </li>
+              }
+
+              <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <a class="page-link" (click)="changePage(currentPage + 1)">下一頁</a>
+              </li>
+            </ul>
+          </nav><!--//app-pagination-->
+        </div><!--//tab-content-->
+      </div><!--//container-fluid-->
+    </div><!--//app-content-->
+
+    <footer class="app-footer">
+      <div class="container text-center py-3">
+
+      </div>
+    </footer><!--//app-footer-->
+
+  </div><!--//app-wrapper-->

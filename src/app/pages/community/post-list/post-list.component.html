@@ -1,0 +1,168 @@
+<div class="container my-5">
+  <div
+    class="nav-header d-flex justify-content-between align-items-center mb-3"
+  >
+    <!-- 麵包屑導航 -->
+    <nav aria-label="breadcrumb" class="breadcrumb-container m-0 p-0">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/show/">首頁</a></li>
+        <li class="breadcrumb-item">
+          <a routerLink="/show/community">社群看板</a>
+        </li>
+        <li class="breadcrumb-item active">{{ boardName }}</li>
+      </ol>
+    </nav>
+
+    <!-- 上一頁按鈕 -->
+    <button class="btn btn-outline-secondary btn-back" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i> 上一頁
+    </button>
+  </div>
+
+  <h2 class="text-center mb-4">{{ boardName }} 的文章列表</h2>
+
+  <!-- 查詢與新增按鈕 -->
+  <div
+    class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-2"
+  >
+    <div class="input-group search-container">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="搜尋文章..."
+        [(ngModel)]="searchKeyword"
+        (input)="onSearchChange()"
+      />
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="clearSearch()"
+        *ngIf="searchKeyword"
+      >
+        <i class="bi bi-x"></i>
+      </button>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        *ngIf="!searchKeyword"
+      >
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+
+    <button class="btn btn-success" (click)="navigateToCreatePost()">
+      <i class="bi bi-plus-circle"></i> 新增文章
+    </button>
+  </div>
+
+  <!-- 搜尋狀態指示器 -->
+  <div *ngIf="isSearchingAll" class="alert alert-info text-center mb-3">
+    <div class="d-flex align-items-center justify-content-center">
+      <div class="spinner-border spinner-border-sm me-2" role="status">
+        <span class="visually-hidden">載入中...</span>
+      </div>
+      <span>正在搜尋所有文章...</span>
+    </div>
+  </div>
+
+  <!-- 搜尋結果提示 -->
+  <div
+    *ngIf="searchKeyword && !isSearchingAll && filteredPosts.length === 0"
+    class="alert alert-warning text-center mb-3"
+  >
+    <i class="bi bi-search"></i> 找不到包含 "{{ searchKeyword }}" 的文章
+  </div>
+
+  <!-- 文章列表 -->
+  <div class="post-list-container">
+    <!-- 初始載入狀態 -->
+    <div *ngIf="isLoading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">載入中...</span>
+      </div>
+      <p class="mt-2 text-muted">正在載入文章...</p>
+    </div>
+
+    <!-- 空狀態 -->
+    <div
+      *ngIf="!isLoading && posts.length === 0"
+      class="alert alert-info text-center"
+    >
+      <i class="bi bi-info-circle"></i> 目前沒有文章
+    </div>
+
+    <!-- 文章列表 -->
+    <div *ngIf="!isLoading && posts.length > 0">
+      <div
+        *ngFor="let post of filteredPosts"
+        class="post-item"
+        (click)="goToPost(post)"
+      >
+        <div class="post-content">
+          <h5 class="post-title">{{ post.title }}</h5>
+          <p class="post-excerpt">{{ post.excerpt }}</p>
+
+          <!-- 修改：使用 Bootstrap flex 工具類 -->
+          <div class="post-dates d-inline-flex align-items-center mt-2">
+            <small class="post-date me-3">
+              發表日期: {{ post.createdAt | date : "yyyy/MM/dd HH:mm" }}
+            </small>
+            <small class="post-date">
+              最後更新: {{ post.updatedAt | date : "yyyy/MM/dd HH:mm" }}
+            </small>
+          </div>
+        </div>
+
+        <div class="post-stats">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <i class="bi bi-heart"></i>
+              <span>{{
+                (getPostCounts(post.postId.toString()) | async)?.likes || 0
+              }}</span>
+            </div>
+            <div class="stat-item">
+              <i class="bi bi-chat-left-text"></i>
+              <span>{{
+                (getPostCounts(post.postId.toString()) | async)?.comments || 0
+              }}</span>
+            </div>
+            <div class="stat-item">
+              <i class="bi bi-bookmark"></i>
+              <span>{{
+                (getPostCounts(post.postId.toString()) | async)?.favorites || 0
+              }}</span>
+            </div>
+            <div class="stat-item">
+              <i class="bi bi-eye"></i>
+              <span>{{
+                (getPostCounts(post.postId.toString()) | async)?.views || 0
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 載入更多文章的指示器 -->
+      <div *ngIf="isLoadingMore" class="text-center py-4">
+        <div
+          class="spinner-border spinner-border-sm text-primary"
+          role="status"
+        >
+          <span class="visually-hidden">載入中...</span>
+        </div>
+        <p class="mt-2 text-muted small">載入更多文章...</p>
+      </div>
+
+      <!-- 沒有更多文章的提示 -->
+      <div
+        *ngIf="!isLoadingMore && !hasMorePosts && posts.length > 0"
+        class="text-center py-4"
+      >
+        <p class="text-muted small">
+          <i class="bi bi-check-circle"></i> 沒有更多文章了
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

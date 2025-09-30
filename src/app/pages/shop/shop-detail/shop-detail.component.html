@@ -1,0 +1,197 @@
+<ngx-sonner-toaster [position]="'top-right'" [richColors]="true"></ngx-sonner-toaster>
+
+<!-- Single Page Header start -->
+<div class="container-fluid page-header py-5">
+  <h1 class="text-center text-white display-6">商店</h1>
+  <ol class="breadcrumb justify-content-center mb-0">
+    <li class="breadcrumb-item"><a routerLink="/show/">首頁</a></li>
+    <li class="breadcrumb-item"><a routerLink="/show/shop">商店</a></li>
+    <li class="breadcrumb-item active text-white">{{ product?.productName }}</li>
+  </ol>
+</div>
+<!-- Single Page Header End -->
+
+<!-- Single Product Start -->
+<div class="container-fluid py-5 mt-5">
+  <div class="container py-5">
+    <div class="row g-4 mb-5">
+      <div class="col-lg-12">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div>
+              <!-- 主圖 -->
+              <div class="swiper swiper-main mb-3">
+                <div class="swiper-wrapper">
+                  @for (img of product?.galleryLargePaths; track $index) {
+                  <div class="swiper-slide">
+                    <img [src]="img" class="img-fluid rounded w-100" />
+                  </div>
+                  }
+                </div>
+                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev"></div>
+              </div>
+
+              <!-- 縮圖輪播 -->
+              <div class="swiper swiper-thumbs">
+                <div class="swiper-wrapper">
+                  @for (img of product?.galleryThumbPaths; track $index) {
+                  <div class="swiper-slide">
+                    <img [src]="img" class="img-fluid rounded" style="height: 80px; width: auto;" />
+                  </div>
+                  }
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <h4 class="fw-bold mb-3">{{ product?.productName }}</h4>
+            <div class="d-flex align-items-baseline gap-3 mb-2">
+              @if (product && product.originalPrice > product.salePrice) {
+              <p class="text-muted">
+                <del>{{ product.originalPrice | currency:'TWD':'symbol':'1.0-0' }}</del>
+              </p>
+              }
+              <h5 class="fw-bold mb-3">{{ product?.salePrice | currency:'TWD':'symbol':'1.0-0' }}</h5>
+            </div>
+
+            <div class="mb-3">
+              @if(inStock) {
+              <span class="badge bg-success-subtle text-success border border-success px-3 py-2">
+                庫存：{{ product?.stock }}
+              </span>
+              }
+              @if(!inStock) {
+              <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-2">
+                缺貨
+              </span>
+              }
+            </div>
+
+            <p class="mb-4" [innerHTML]="product?.summary"></p>
+
+            <app-quantity [(value)]="count1" (valueChange)="onQtyChange($event)" [disabled]="!inStock">
+            </app-quantity>
+
+            <button class="btn border border-secondary rounded-pill px-4 py-2 mb-4 mt-4 text-primary"
+              [class.disabled]="!inStock || isOverStock" [attr.aria-disabled]="!inStock || isOverStock"
+              [disabled]="!inStock || isOverStock" (click)="addToCart()"
+              [title]="!inStock ? '缺貨中' : (isOverStock ? '數量超過庫存' : '加入購物車')">
+              <i class="fa fa-shopping-bag me-2 text-primary"></i>
+              {{ inStock ? '加入購物車' : '缺貨中' }}
+            </button>
+          </div>
+          <div class="col-lg-12">
+            <nav>
+              <div class="nav nav-tabs mb-3">
+                <button class="nav-link active border-white border-bottom-0" type="button" role="tab" id="nav-about-tab"
+                  data-bs-toggle="tab" data-bs-target="#nav-about" aria-controls="nav-about"
+                  aria-selected="true">說明</button>
+                <!-- 暫時先不做 -->
+                <!-- <button class="nav-link border-white border-bottom-0" type="button" role="tab" id="nav-mission-tab"
+                data-bs-toggle="tab" data-bs-target="#nav-mission" aria-controls="nav-mission"
+                aria-selected="false">Reviews</button> -->
+                <!-- end 暫時先不做 -->
+              </div>
+            </nav>
+            <div class="tab-content mb-5">
+              <div class="tab-pane active" id="nav-about" role="tabpanel" aria-labelledby="nav-about-tab">
+                <div [innerHTML]="product?.content"></div>
+              </div>
+              <!-- 暫時先不做 -->
+              <!-- <div class="tab-pane" id="nav-mission" role="tabpanel" aria-labelledby="nav-mission-tab">
+                <div class="d-flex">
+                  <img src="assets/img/avatar.jpg" class="img-fluid rounded-circle p-3"
+                    style="width: 100px; height: 100px;" alt="">
+                  <div class="">
+                    <p class="mb-2" style="font-size: 14px;">April 12, 2024</p>
+                    <div class="d-flex justify-content-between">
+                      <h5>Jason Smith</h5>
+                      <div class="d-flex mb-3">
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star"></i>
+                      </div>
+                    </div>
+                    <p>The generated Lorem Ipsum is therefore always free from repetition injected humour, or
+                      non-characteristic
+                      words etc. Susp endisse ultricies nisi vel quam suscipit </p>
+                  </div>
+                </div>
+                <div class="d-flex">
+                  <img src="assets/img/avatar.jpg" class="img-fluid rounded-circle p-3"
+                    style="width: 100px; height: 100px;" alt="">
+                  <div class="">
+                    <p class="mb-2" style="font-size: 14px;">April 12, 2024</p>
+                    <div class="d-flex justify-content-between">
+                      <h5>Sam Peters</h5>
+                      <div class="d-flex mb-3">
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star text-secondary"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                      </div>
+                    </div>
+                    <p class="text-dark">The generated Lorem Ipsum is therefore always free from repetition injected
+                      humour, or non-characteristic
+                      words etc. Susp endisse ultricies nisi vel quam suscipit </p>
+                  </div>
+                </div>
+              </div>
+              <div class="tab-pane" id="nav-vision" role="tabpanel">
+                <p class="text-dark">Tempor erat elitr rebum at clita. Diam dolor diam ipsum et tempor sit. Aliqu diam
+                  amet diam et eos labore. 3</p>
+                <p class="mb-0">Diam dolor diam ipsum et tempor sit. Aliqu diam amet diam et eos labore.
+                  Clita erat ipsum et lorem et sit</p>
+              </div> -->
+              <!-- end 暫時先不做 -->
+            </div>
+          </div>
+          <!-- 相關商品 -->
+          @if(related.length) {
+          <div class="col-lg-12">
+            <h5 class="fw-bold mb-3">相關商品</h5>
+
+            <div class="swiper related-swiper">
+              <div class="swiper-wrapper">
+                @for (r of related; track $index) {
+                <div class="swiper-slide">
+                  <a [routerLink]="['/show/shop', r.slug]" class="rounded position-relative fruite-item d-block h-100">
+                    <div class="fruite-img">
+                      <img [src]="r.thumbnailPhotoPath" class="img-fluid w-100 rounded-top" alt="{{ r.productName }}">
+                    </div>
+                    <div class="p-3 border border-secondary border-top-0 rounded-bottom h-100">
+                      <div class="small text-muted mb-1">{{ r.categoryName }}</div>
+                      <h6 class="mb-2 text-truncate">{{ r.productName }}</h6>
+                      <div class="d-flex align-items-baseline gap-2">
+                        @if(r.originalPrice && r.originalPrice > (r.salePrice ?? 0)) {
+                        <small class="text-muted">
+                          <del>{{ r.originalPrice | currency:'TWD':'symbol':'1.0-0' }}</del>
+                        </small>
+                        }
+                        <span class="fw-bold">{{ r.salePrice | currency:'TWD':'symbol':'1.0-0' }}</span>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+                }
+              </div>
+
+              <!-- Swiper navigation -->
+              <div class="related-next swiper-button-next"></div>
+              <div class="related-prev swiper-button-prev"></div>
+            </div>
+          </div>
+          }
+
+          <!-- /相關商品 -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Single Product End -->

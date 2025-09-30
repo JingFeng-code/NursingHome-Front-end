@@ -1,0 +1,544 @@
+/* 留言區回覆容器 */
+.replies {
+  margin-top: 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid #d6cfc0; /* 米灰暖色邊框 */
+
+  .reply-item {
+    background-color: #f6f2e9; /* 柔和米色底 */
+    border-radius: 0.5rem;
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 1px 5px rgba(150, 135, 100, 0.15); /* 柔和陰影 */
+
+    .floor-tag {
+      font-weight: 700;
+      color: #8c7b58; /* 暖棕色文字 */
+      background-color: #e2dbc5; /* 柔和米黃背景 */
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.4rem;
+      font-size: 0.85rem;
+      margin-right: 0.4rem;
+      user-select: none;
+    }
+
+    .reply-content {
+      margin-top: 0.3rem;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      color: #4a4535; /* 暖灰棕文字 */
+      white-space: pre-wrap;
+    }
+
+    &.sub-reply {
+      background-color: #ede8d8; /* 更淡米色 */
+      margin-left: 1.5rem;
+      border-left: 3px solid #cfc4a7; /* 淡棕色邊框 */
+      box-shadow: 0 1px 6px rgba(140, 120, 80, 0.2);
+
+      .floor-tag {
+        background-color: #cfc4a7;
+        color: #6e633f;
+      }
+    }
+  }
+}
+
+/* textarea 輸入框樣式 */
+textarea.form-control {
+  background-color: #fcfaf2; /* 柔和奶油米白 */
+  border: 1.2px solid #d1c9b1; /* 柔和暖灰邊框 */
+  border-radius: 0.5rem;
+  resize: vertical;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  color: #514a3f;
+
+  &:focus {
+    outline: none;
+    border-color: #b19f6a; /* 暖金色聚焦邊框 */
+    box-shadow: 0 0 8px #d9d1a8; /* 暖光暈 */
+    background-color: #fffdf6;
+  }
+}
+
+/* 送出留言按鈕 */
+button.btn-primary {
+  background-color: #a99870; /* 暖棕金色 */
+  border-color: #a99870;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.5rem;
+  font-weight: 600;
+  color: #f7f5e8;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+
+  &:hover {
+    background-color: #7e6c48; /* 深暖棕 */
+    border-color: #7e6c48;
+    color: #f9f8f1;
+  }
+}
+
+/* 上一頁按鈕 */
+.btn-back {
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.5rem 1.5rem;
+  cursor: pointer;
+  color: #556b2f;
+  border-color: #a3b66f;
+  background-color: transparent;
+  transition: background-color 0.3s ease, color 0.3s ease;
+
+  &:hover {
+    background-color: #a3b66f;
+    color: #fff;
+    border-color: #798934;
+  }
+}
+
+/* 麵包屑 */
+.breadcrumb-container {
+  padding: 0;
+}
+
+/* 麵包屑樣式 */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  .breadcrumb-item + .breadcrumb-item::before {
+    content: "›";
+    padding: 0 0.5rem;
+    color: #888;
+  }
+
+  .breadcrumb-item a {
+    color: #556b2f;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .breadcrumb-item.active {
+    color: #a3b66f;
+    font-weight: 600;
+  }
+}
+
+// 附件
+.attachments-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px; // 圖片間距
+}
+
+// 每個附件
+.attachment-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px; // 每個附件寬度
+}
+
+// 每個附件的圖片
+.attachment-img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+// 預覽圖片
+.image-preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+
+  .image-preview-img {
+    max-width: 80%;
+    max-height: 80%;
+    object-fit: contain;
+    border-radius: 5px;
+  }
+
+  .btn-prev, .btn-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    color: #fff;
+    background: rgba(0,0,0,0.3);
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+  }
+
+  .btn-prev { left: 2%; }
+  .btn-next { right: 2%; }
+}
+
+/* 統一互動按鈕樣式 */
+.post-actions,
+.comment-actions,
+.reply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem; /* 按鈕之間間距 */
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid #ccc;
+  border-radius: 50px; /* 膠囊效果 */
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #666;
+  background-color: #fff;
+  transition: all 0.25s ease-in-out;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    border-color: #3498db;
+    color: #3498db;
+    box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+  }
+
+  &.active {
+    animation: pop 0.3s ease;
+  }
+
+  span {
+    font-size: 0.9em;
+  }
+}
+
+// 喜歡按鈕
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid #ccc;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #666;
+  background-color: #fff;
+  transition: all 0.25s ease-in-out;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    border-color: #e74c3c;
+    color: #e74c3c;
+    box-shadow: 0 0 8px rgba(231, 76, 60, 0.4);
+  }
+  &.active {
+    background-color: #e74c3c;
+    color: #fff;
+    border-color: #e74c3c;
+    animation: heartbeat 0.6s ease;
+  }
+
+  span {
+    margin-left: 0.3rem;
+    font-size: 0.9em;
+  }
+}
+
+// 收藏按鈕
+.favorite-btn {
+
+  &:hover {
+    border-color: #f1c40f;
+    color: #f1c40f;
+    box-shadow: 0 0 8px rgba(241, 196, 15, 0.4);
+  }
+
+  &.active {
+    background-color: #f1c40f;
+    color: #fff;
+    border-color: #f1c40f;
+  }
+}
+
+// 分享按鈕
+.share-btn {
+  background-color: #d6eaf8;
+  color: #3498db;
+
+  &:hover {
+    border-color: #2ecc71;
+    color: #2ecc71;
+    box-shadow: 0 0 8px rgba(46, 204, 113, 0.4);
+  }
+
+  &.active {
+    background-color: #2ecc71;
+    color: #fff;
+    border-color: #2ecc71;
+  }
+}
+
+/* like-btn */
+.like-btn.active {
+  background-color: #ff6b6b; /* 柔和紅色 */
+  color: #fff;
+  border-color: #ff6b6b;
+  animation: heartbeat 0.6s ease;
+}
+
+/* favorite-btn */
+.favorite-btn.active {
+  background-color: #f1c40f;
+  color: #fff;
+  border-color: #f1c40f;
+  animation: sparkle 0.5s ease;
+}
+
+/* share-btn */
+.share-btn.active {
+  background-color: #2ecc71;
+  color: #fff;
+  border-color: #2ecc71;
+  animation: spin 0.6s ease;
+}
+
+// 調整留言區域的按鈕大小
+.comment-actions,
+.reply-actions {
+  .btn-action {
+    padding: 3px 10px;
+    font-size: 0.85em;
+  }
+}
+
+/* 文章內容樣式 */
+.post-content {
+  white-space: pre-wrap;  /* 保留換行和空格 */
+  word-wrap: break-word;  /* 長字自動換行 */
+
+  iframe {
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* 檢舉按鈕樣式 */
+.btn-report {
+  position: absolute;
+  bottom: 10px; /* 預設右下角 */
+  right: 10px;
+  background-color: #d1c9b1; /* 暖灰色背景 */
+  border: 1px solid #b19f6a; /* 暖金色邊框 */
+  border-radius: 50%; /* 圓形 */
+  width: 24px; /* 更小 */
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px; /* 更小字體 */
+  color: #6e633f; /* 暖棕色文字 */
+  transition: all 0.3s ease; /* 平滑過渡 */
+  box-shadow: 0 2px 4px rgba(150, 135, 100, 0.2); /* 輕微陰影 */
+
+  &:hover {
+    background-color: #e74c3c; /* hover 時變紅 */
+    color: #fff; /* 白色文字 */
+    transform: scale(1.1); /* 輕微放大 */
+    box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3); /* 增強陰影 */
+  }
+
+  &:active {
+    transform: scale(0.95); /* 點擊時縮小 */
+  }
+}
+
+/* 右上角檢舉按鈕（專用於回覆） */
+.btn-report-top {
+  top: 10px;
+  right: 10px;
+  bottom: auto; /* 覆蓋預設的 bottom */
+}
+
+/* 確保容器有相對定位，以便按鈕固定 */
+.post-card,
+.comment-item,
+.reply-item {
+  position: relative;
+}
+
+/* 檢舉模態框樣式 */
+.report-modal {
+  background-color: rgba(247, 245, 232, 0.95); /* 淺米色背景（半透明） */
+  border: 1px solid #e2dbc5; /* 柔和米黃邊框 */
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(209, 201, 177, 0.3); /* 輕微陰影 */
+
+  .modal-body {
+    padding: 32px;
+    color: #514a3f; /* 深棕色文字 */
+    background-color: transparent;
+
+    max-height: 70vh; // 限制高度為視窗高度的 70%
+    overflow-y: auto; // 添加垂直滾動條
+  }
+
+  .report-header {
+    text-align: center;
+    margin-bottom: 20px;
+
+    .modal-title {
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1.3;
+      color: #514a3f; /* 深棕色標題 */
+      margin-bottom: 12px;
+    }
+
+    .report-description {
+      font-size: 14px;
+      color: #6e633f; /* 中棕色描述 */
+      line-height: 1.3;
+      margin: 0;
+    }
+  }
+
+  .report-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    .report-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      padding: 0 16px;
+      background-color: rgba(255, 255, 255, 0.9); /* 淺白背景 */
+      border: 1px solid #f7f5e8; /* 奶油色邊框 */
+      color: #514a3f; /* 深棕色文字 */
+      font-size: 16px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-radius: 8px;
+
+      &:hover {
+        background-color: #fffdf6; /* 更淺奶油色 hover */
+        border-color: #d1c9b1; /* 暖灰邊框 */
+      }
+
+      .option-icon {
+        color: #a99870; /* 暖金色圖示 */
+        font-size: 16px;
+        font-weight: bold;
+      }
+    }
+  }
+
+  .modal-footer {
+    border-top: 1px solid #f7f5e8; /* 奶油色分隔線 */
+    padding: 20px 32px 0;
+    justify-content: center;
+
+    .btn-secondary {
+      background-color: #fffdf6; /* 奶油色背景 */
+      border: 1px solid #e2dbc5; /* 米黃邊框 */
+      color: #514a3f; /* 深棕色文字 */
+      border-radius: 8px;
+      padding: 8px 16px;
+
+      &:hover {
+        background-color: #f7f5e8; /* 稍深奶油色 */
+        border-color: #d1c9b1; /* 暖灰邊框 */
+        color: #6e633f; /* 中棕色文字 */
+      }
+    }
+  }
+}
+
+// 新增：附件預覽樣式
+.preview-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.preview-item {
+  position: relative;
+  display: inline-block;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 5px;
+  background-color: #f9f9f9;
+}
+
+.preview-image {
+  max-width: 100px;
+  max-height: 100px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.file-name {
+  font-size: 12px;
+  margin-top: 5px;
+  text-align: center;
+  word-break: break-all;
+}
+
+.btn-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 新增：模態框滾動條樣式 */
+.modal-body {
+  max-height: 70vh; // 限制高度為視窗高度的 70%
+  overflow-y: auto; // 添加垂直滾動條
+}
+
+// 如果還不行，添加以下樣式
+.modal-content {
+  max-height: 90vh; // 限制整個模態框高度
+  overflow-y: auto; // 添加垂直滾動條
+}

@@ -1,0 +1,176 @@
+<!-- Single Page Header start -->
+<div class="container-fluid page-header py-5">
+  <h1 class="text-center text-white display-6">商店</h1>
+  <ol class="breadcrumb justify-content-center mb-0">
+    <li class="breadcrumb-item"><a routerLink="/show/">首頁</a></li>
+    <li class="breadcrumb-item active text-white">商店</li>
+  </ol>
+</div>
+<!-- Single Page Header End -->
+
+<div class="container-fluid fruite py-5">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-12">
+        <div class="row g-4">
+          <div class="col-9"></div>
+          <div class="col-xl-3">
+            <div class="d-flex align-items-center justify-content-end mb-4">
+              <label class="me-2 fw-bold text-warning">排序：</label>
+              <div class="position-relative">
+                <select
+                  class="form-select form-select-sm shadow-sm border rounded-pill px-3 pe-5 custom-select-arrow"
+                  [(ngModel)]="sortOption"
+                  (change)="onSortChange()"
+                  style="min-width: 160px;"
+                >
+                  <option value="latest">最新</option>
+                  <option value="priceAsc">價格：低 → 高</option>
+                  <option value="priceDesc">價格：高 → 低</option>
+                </select>
+                <i
+                  class="bi bi-chevron-down position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
+                ></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- 左側分類 -->
+          <div class="col-lg-3">
+            <div class="row g-4">
+              <div class="col-lg-12">
+                <div class="mb-3">
+                  <h4>商品分類</h4>
+                  <ul class="list-unstyled fruite-categorie">
+                    @for (cat of categoryList; track cat.categoryID) {
+                      <li
+                        (click)="onCategorySelect(cat.categoryID)"
+                        [class.active]="selectedCategoryId === cat.categoryID"
+                        style="cursor: pointer;"
+                      >
+                        <div class="d-flex justify-content-between fruite-name">
+                          <a href="javascript:void(0);">
+                            {{ cat.categoryName }}
+                          </a>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="position-relative">
+                  <img
+                    src="assets/img/shop/product_ad.png"
+                    class="img-fluid w-100 rounded"
+                    alt=""
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 商品列表 -->
+          <div class="col-lg-9">
+            <div class="row g-4 justify-content-start">
+              @if (!loading) {
+                @if (productList.length > 0) {
+                  @for (p of productList; track p.productID) {
+                    <div class="col-md-6 col-lg-6 col-xl-4">
+                      <a
+                        [routerLink]="['/show/shop', p.slug]"
+                        class="rounded position-relative fruite-item"
+                      >
+                        <div class="fruite-img">
+                          <img
+                            [src]="p.thumbnailPhotoPath"
+                            class="img-fluid w-100 rounded-top"
+                            alt="{{ p.productName }}"
+                          />
+                        </div>
+                        <div
+                          class="p-4 border border-secondary border-top-0 rounded-bottom"
+                        >
+                          <h4 class="shop-title">{{ p.productName }}</h4>
+                          <div class="d-flex justify-content-between flex-lg-wrap">
+                            @if (p.originalPrice && p.originalPrice > (p.salePrice ?? 0)) {
+                              <p class="text-muted mb-0">
+                                <del>
+                                  {{
+                                    p.originalPrice
+                                      | currency : 'TWD' : 'symbol' : '1.0-0'
+                                  }}
+                                </del>
+                              </p>
+                            }
+                            <p class="text-dark fs-5 fw-bold mb-0">
+                              {{
+                                p.salePrice
+                                  | currency : 'TWD' : 'symbol' : '1.0-0'
+                              }}
+                            </p>
+                          </div>
+                        </div>
+                      </a>
+                    </div>
+                  }
+                } @else {
+                  <!-- 無商品 -->
+                  <div class="col-12">
+                    <div class="alert alert-warning text-center py-5 rounded">
+                      <i class="fa fa-exclamation-circle me-2"></i>
+                      目前沒有商品
+                    </div>
+                  </div>
+                }
+              } @else {
+                <!-- 載入中 -->
+                <div class="text-center py-5">
+                  <div class="spinner-border"></div>
+                </div>
+              }
+            </div>
+
+            <!-- 分頁 -->
+            <div class="col-12">
+              <div class="pagination d-flex justify-content-center mt-5">
+                <!-- 上一頁 -->
+                <a
+                  href="javascript:void(0)"
+                  class="rounded"
+                  [class.disabled]="page === 1"
+                  (click)="onPageChange(page - 1)"
+                  >«</a
+                >
+
+                <!-- 頁碼 -->
+                @for (pg of totalPages; track pg) {
+                  <a
+                    href="javascript:void(0)"
+                    class="rounded"
+                    [class.active]="page === pg"
+                    (click)="onPageChange(pg)"
+                  >
+                    {{ pg }}
+                  </a>
+                }
+
+                <!-- 下一頁 -->
+                <a
+                  href="javascript:void(0)"
+                  class="rounded"
+                  [class.disabled]="page === totalPages.length"
+                  (click)="onPageChange(page + 1)"
+                  >»</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

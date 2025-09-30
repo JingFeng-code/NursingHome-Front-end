@@ -1,0 +1,134 @@
+<div class="profile-container" *ngIf="!error && userProfile">
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="profile-main">
+      <div class="profile-left">
+        <h1>{{ userProfile.name }}</h1>
+        <p class="bio" *ngIf="userProfile.bio">{{ userProfile.bio }}</p>
+        <div class="followers-info">
+          <span>{{ userProfile.followers }} 位追蹤者</span>
+        </div>
+      </div>
+      <div class="profile-right">
+        <!-- 如果是本人，可以點擊編輯照片 -->
+        <div class="avatar-container" [class.editable]="isOwnPage">
+          <img
+            [src]="userProfile.photoUrl"
+            [alt]="userProfile.name + '的頭像'"
+            (error)="onImageError($event)"
+            (click)="isOwnPage ? openPhotoEditor() : null"
+          />
+          <!-- 只有本人才顯示編輯圖示 -->
+          <div *ngIf="isOwnPage" class="edit-overlay" (click)="openPhotoEditor()">
+            <span class="edit-icon">📷</span>
+            <span class="edit-text">編輯照片</span>
+          </div>
+        </div>
+
+        <!-- 隱藏的檔案選擇器 -->
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          style="display: none;"
+          (change)="onFileSelected($event)"
+        />
+      </div>
+    </div>
+
+    <div class="action-buttons" *ngIf="!isOwnPage">
+      <button
+        class="follow-btn"
+        [class.following]="userProfile.isFollowing"
+        (click)="toggleFollow()"
+      >
+        {{ userProfile.isFollowing ? "正在追蹤" : "追蹤" }}
+      </button>
+      <!-- 加好友按鈕 -->
+      <button
+        class="friend-btn"
+        [class.friend]="userProfile.isFriend"
+        [disabled]="userProfile.isFriend"
+        (click)="sendFriendRequest()"
+      >
+        <i class="fas fa-user-plus"></i>
+        {{ userProfile.isFriend ? "已是好友" : "加好友" }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs - 只有本人才能看到收藏頁籤 -->
+  <div class="tabs">
+    <button
+      class="tab-btn"
+      [class.active]="!isShowingFavorites"
+      (click)="isShowingFavorites = false"
+    >
+      貼文
+    </button>
+    <!-- 只有本人才顯示收藏頁籤 -->
+    <button
+      *ngIf="isOwnPage"
+      class="tab-btn"
+      [class.active]="isShowingFavorites"
+      (click)="isShowingFavorites = true"
+    >
+      收藏
+    </button>
+  </div>
+
+  <!-- Posts Section -->
+  <div class="posts-section" *ngIf="!isShowingFavorites">
+    <div class="posts-grid">
+      <article
+        *ngFor="let post of userPosts"
+        class="post-item"
+        (click)="goToPost(post)"
+      >
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.content }}</p>
+        <small>{{ post.createdAt | date:'yyyy-MM-dd HH:mm' }}</small>
+      </article>
+      <div *ngIf="userPosts.length === 0" class="empty-state">
+        <p>尚無貼文</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Section - 只有本人才能看到 -->
+  <div class="posts-section" *ngIf="isShowingFavorites && isOwnPage">
+    <div class="posts-grid">
+      <article
+        *ngFor="let post of favoritePosts"
+        class="post-item"
+        (click)="goToPost(post)"
+      >
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.content }}</p>
+        <small>{{ post.createdAt | date:'yyyy-MM-dd HH:mm' }}</small>
+      </article>
+      <div *ngIf="favoritePosts.length === 0" class="empty-state">
+        <p>尚無收藏貼文</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-state">
+    <h2>發生錯誤</h2>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="loadData()">重試</button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading && !error" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>載入中...</p>
+  </div>
+
+  <!-- 照片上傳中的遮罩 -->
+  <div *ngIf="isUploadingPhoto" class="upload-overlay">
+    <div class="upload-spinner"></div>
+    <p>正在上傳照片...</p>
+  </div>
+</div>

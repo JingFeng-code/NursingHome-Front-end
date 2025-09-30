@@ -1,0 +1,129 @@
+a,
+div {
+  font-size: large;
+
+}
+
+div.item-label {
+  color: forestgreen;
+  font-weight: bolder;
+}
+
+
+/* Inline-edit：每一列左標籤右輸入框 */
+.edit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, .05);
+}
+
+.edit-row:last-child {
+  border-bottom: 0;
+}
+
+.edit-label {
+  flex: 0 0 160px;
+  font-size: large;
+  color: forestgreen;
+  font-weight: bolder;
+  /* 可調寬度 */
+}
+
+.edit-field {
+  flex: 1 1 auto;
+
+}
+
+.edit-field input {
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  font-weight: bolder;
+  line-height: 1.5;
+  color: #212529;
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+}
+
+.app-card {
+  width: 100%;
+}
+
+@media (min-width: 992px) {
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}
+
+/* ===== 自訂 checkbox：.nh-check ===== */
+.nh-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.2;
+}
+
+/* 1) 視覺上隱藏原生 checkbox，避免被全域 input 樣式影響 */
+.nh-check>input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* 2) 顯示的文字與「偽造的方塊」容器 */
+.nh-check>span {
+  position: relative;
+  padding-left: 1.6rem;
+  /* 給方塊留位置 */
+}
+
+/* 3) 方塊外框 */
+.nh-check>span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #198754;
+  /* 綠色外框 */
+  border-radius: 0.25rem;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+/* 4) 勾選符號 */
+.nh-check>input[type='checkbox']:checked+span::after {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 50%;
+  transform: translateY(-58%) rotate(45deg);
+  width: 0.35rem;
+  height: 0.7rem;
+  border: solid #fff;
+  border-width: 0 0.14rem 0.14rem 0;
+}
+
+/* 5) 勾選時填滿背景顏色 */
+.nh-check>input[type='checkbox']:checked+span::before {
+  background: #198754;
+  border-color: #198754;
+}
+
+/* 微調：和你表單風格更一致 */
+.nh-check>span {
+  color: #495057;
+  /* bootstrap body-color */
+  font-size: 0.95rem;
+}

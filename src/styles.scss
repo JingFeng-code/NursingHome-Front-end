@@ -1,0 +1,88 @@
+// 前台寫.theme-frontend
+.theme-frontend {
+  .logo {
+    img {
+      width: 140px;
+    }
+  }
+
+  .nav-bg {
+    background: linear-gradient(to bottom, #ffffff, #f3fbea);
+  }
+
+  #gotop {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    z-index: 999;
+    transition: opacity 0.3s ease;
+  }
+
+  .swiper1 {
+    img {
+      width: 100%;
+    }
+  }
+
+  .func {
+    .fa-shopping-bag {
+      font-size: 34px;
+    }
+
+    .dropdown-toggle {
+      &::after {
+        content: "";
+        display: none;
+      }
+    }
+
+    .fa-user {
+      font-size: 34px;
+    }
+
+    .dropdown-menu {
+      left: -120px !important;
+
+      .dropdown-item {
+        &:hover {
+          color: #ffffff;
+        }
+      }
+    }
+  }
+
+  .quantity {
+    .input-group-btn {
+      display: flex;
+    }
+  }
+
+  .swiper-button-prev {
+      width: 48px;
+      height: 48px;
+      border-radius: 48px;
+      border: 1px solid var(--bs-white);
+      background: var(--bs-primary);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ffffff !important;
+      --swiper-navigation-size: 26px;
+    }
+
+    .swiper-button-next {
+      width: 48px;
+      height: 48px;
+      border-radius: 48px;
+      border: 1px solid var(--bs-white);
+      background: var(--bs-primary);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ffffff !important;
+      --swiper-navigation-size: 26px;
+    }
+}
+
+// 後台寫.theme-backend
+.theme-backend {}

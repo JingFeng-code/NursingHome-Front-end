@@ -1,0 +1,104 @@
+<!-- Simple Breadcrumb Header -->
+<div
+  class="container mt-4"
+  *ngIf="!loading && event as ev; else loadingOrError"
+>
+  <nav aria-label="breadcrumb" class="breadcrumb-wrap">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a routerLink="/show/">首頁</a></li>
+      <li class="breadcrumb-item"><a routerLink="/show/event">活動</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ ev.title }}</li>
+    </ol>
+  </nav>
+</div>
+
+<!-- Event Detail -->
+<div class="container py-4" *ngIf="!loading && event as ev">
+  <div class="row g-4 align-items-start">
+    <!-- 左：大圖 + 活動說明 -->
+    <div class="col-lg-7">
+      <div
+        class="detail-hero position-relative rounded overflow-hidden shadow-sm"
+      >
+        <img
+          [src]="ev.imageUrl"
+          class="w-100 d-block detail-cover"
+          [alt]="ev.title"
+        />
+      </div>
+
+      <section class="card mt-4 border-0 shadow-sm">
+        <div class="card-body">
+          <h5 class="fw-bold mb-2">活動說明</h5>
+          <div class="activity-desc" [innerHTML]="ev.description"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右：資訊 -->
+    <div class="col-lg-5">
+      <div class="small text-muted mb-2">
+        課程狀態：
+        <span
+          class="badge"
+          [ngClass]="{
+            'bg-success': ev.states === '招生中',
+            'bg-warning text-dark': ev.states === '即將額滿',
+            'bg-secondary': ev.states === '已額滿'
+          }"
+          >{{ ev.states }}</span
+        >
+      </div>
+
+      <h3 class="fw-bold mb-2">{{ ev.title }}</h3>
+      <p class="text-secondary mb-3">{{ ev.subtitle }}</p>
+
+      <div class="mb-3 info-highlight">
+        <div class="mb-1">📅 時間：{{ ev.date }}</div>
+        <div>📍 地點：{{ ev.location }}</div>
+        <div class="mb-1">👤 聯絡人：{{ ev.contactPersonName }}</div>
+        <div>📞 聯絡電話：{{ ev.contactPhone }}</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 mb-4 small text-muted">
+        <span>⏱ {{ ev.duration }}</span>
+        <span>👥 {{ ev.attendees }} 位</span>
+        <span>🏢 {{ ev.organizer }}</span>
+      </div>
+
+      <div class="fs-2 fw-bold text-primary mb-4">{{ ev.priceText }}</div>
+      <div class="mb-4">
+        <button
+          *ngIf="!isRegistered; else registeredBtn"
+          type="button"
+          class="btn btn-cta"
+          [routerLink]="['/show/event', ev.batchID, 'register']"
+        >
+          立即報名
+        </button>
+
+        <!-- 已報名（灰色禁用） -->
+        <ng-template #registeredBtn>
+          <button type="button" class="btn btn-cta btn-disabled" disabled>
+            已報名
+          </button>
+          <a
+            href="javascript:void(0)"
+            class="cancel-link"
+            (click)="cancelRegistration()"
+          >
+            取消報名
+          </a>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading / Error -->
+<ng-template #loadingOrError>
+  <div class="container py-5 text-center">
+    <div *ngIf="loading">讀取中…</div>
+    <div *ngIf="!loading && error" class="text-danger">{{ error }}</div>
+  </div>
+</ng-template>

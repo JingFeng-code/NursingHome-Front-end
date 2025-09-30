@@ -1,0 +1,332 @@
+<div class="container py-4 max-w-3xl">
+  <div class="container py-4 max-w-3xl">
+    <!-- 頁首：置中 + 日期 -->
+    <h3 class="page-title text-center mb-1">活動報名</h3>
+
+    <!-- 活動資料 -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3">報名活動</h6>
+        <div class="row g-3 align-items-center">
+          <div class="col-md-6">
+            <label class="form-label event-info-label mb-0 me-2"
+              >活動名稱：</label
+            >
+            <span class="event-info-value">{{ event?.title }}</span>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label event-info-label mb-0 me-2"
+              >活動日期：</label
+            >
+            <span class="event-info-value">{{ event?.date }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 使用者資訊 -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold mb-2">報名人</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label event-info-label mb-0 me-2">姓名:</label>
+            <span class="event-info-value">{{ event?.memberName }}</span>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label event-info-label mb-0 me-2"
+              >聯絡電話:</label
+            >
+
+            <span class="event-info-value">{{ event?.memberPhone }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <!-- 🔒 隱藏欄位（送到後端用，對齊 EventRegistrationVM） -->
+      <input type="hidden" formControlName="batchID" />
+      <input type="hidden" formControlName="title" />
+      <input type="hidden" formControlName="registrationID" />
+      <input type="hidden" formControlName="registrationNum" />
+      <input type="hidden" formControlName="memberId" />
+      <input type="hidden" formControlName="registrationDateTime" />
+      <input type="hidden" formControlName="currentStatus" />
+
+      <!-- 報名資訊 -->
+      <div class="card mb-3" *ngIf="!isFree">
+        <div class="card-body">
+          <h6 class="fw-bold mb-2">繳費資訊</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">金額:</label>
+              <span class="event-info-value">${{ event?.amountDue }}</span>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">折價卷使用</label>
+              <div class="d-flex gap-2">
+                <input
+                  class="form-control"
+                  formControlName="internalRemarks"
+                  placeholder="（可留空，按下方按鈕選擇折價券）"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-success"
+                  (click)="openCouponPicker()"
+                >
+                  選擇折價券
+                </button>
+                <button
+                  *ngIf="selectedCoupon"
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="clearCoupon()"
+                >
+                  取消使用
+                </button>
+              </div>
+
+              <!-- 顯示已選券與折抵後金額 -->
+              <div *ngIf="selectedCoupon" class="small text-success mt-2">
+                已選：{{ selectedCoupon.ruleName }}（折抵 ${{
+                  selectedCoupon.amount
+                }}）
+              </div>
+              <div class="mt-2">
+                <span class="finalAmount">應繳金額：</span>
+                <span class="finalAmount">$ {{ finalAmount }}</span>
+              </div>
+
+              <!-- 若你有隱藏欄位（提交用）可放在這 -->
+              <input type="hidden" formControlName="couponRuleId" />
+              <input type="hidden" formControlName="discountAmount" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 繳費方式 -->
+      <div class="card mb-3" formGroupName="payment" *ngIf="!isFree">
+        <div class="card-body">
+          <h6 class="fw-bold mb-2">付款與發票</h6>
+
+          <div class="mb-3">
+            <label class="form-label d-block">付款方式</label>
+            <div class="btn-group" role="group">
+              <input
+                type="radio"
+                class="btn-check"
+                id="pm-cash"
+                value="CASH"
+                formControlName="paymentMethod"
+              />
+              <label class="btn btn-outline-secondary" for="pm-cash"
+                >現金</label
+              >
+
+              <input
+                type="radio"
+                class="btn-check"
+                id="pm-line"
+                value="LINEPAY"
+                formControlName="paymentMethod"
+              />
+              <label class="btn btn-outline-secondary" for="pm-line"
+                >LINE Pay</label
+              >
+            </div>
+          </div>
+
+          <div
+            class="row g-3"
+            *ngIf="form.get('payment.paymentMethod')?.value !== 'CASH'"
+          >
+            <div class="col-md-4">
+              <label class="form-label">發票形式</label>
+              <select class="form-select" formControlName="invoiceType">
+                <option value="紙本">紙本</option>
+                <option value="電子發票">電子發票</option>
+              </select>
+            </div>
+
+            <div
+              class="col-md-6"
+              *ngIf="form.get('payment.invoiceType')?.value === '電子發票'"
+            >
+              <label class="form-label">電子發票載具</label>
+              <input
+                class="form-control"
+                formControlName="eInvoiceCarrier"
+                placeholder="請輸入手機條碼或自然人憑證條碼"
+                [class.is-invalid]="
+                  submitting && form.get('payment.eInvoiceCarrier')?.invalid
+                "
+              />
+              <div
+                class="invalid-feedback"
+                *ngIf="
+                  submitting &&
+                  form.get('payment.eInvoiceCarrier')?.hasError('required')
+                "
+              >
+                付款為 LINE Pay 且選擇電子發票時，載具為必填。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 說明條款（免費活動） -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6 class="section-title mb-3">
+            <span class="dot"></span> 活動報名說明與條款
+          </h6>
+          <ol class="term-list">
+            <li>
+              <span class="term-key">適用範圍與資格</span>
+              <span class="term-val"
+                >本條款適用於本單位之免費活動；參與者應具備完全行為能力或經法定代理人同意。名額有限，額滿為止。</span
+              >
+            </li>
+            <li>
+              <span class="term-key">報名程序</span>
+              <span class="term-val"
+                >依頁面完成送出並收到系統／簡訊／Email
+                通知視為成功；資料不實或不全得取消資格。</span
+              >
+            </li>
+            <li>
+              <span class="term-key">變更與取消</span>
+              <span class="term-val"
+                >主辦得因天候、安全、場地或人數調整內容或取消；將以報名聯絡方式通知。</span
+              >
+            </li>
+            <li>
+              <span class="term-key">個資與影像</span>
+              <span class="term-val"
+                >為報名、通知與保險將蒐集必要個資並依法保存；活動影像得作為紀錄與非營利宣傳使用，不同意者請於現場告知並避開拍攝區域。</span
+              >
+            </li>
+            <li>
+              <span class="term-key">安全與責任</span>
+              <span class="term-val"
+                >請自我評估身心狀況並遵守現場指示；個人物品自行保管。除法律規定或主辦重大過失外，對個人意外或財損不負賠償責任。</span
+              >
+            </li>
+          </ol>
+
+          <div class="form-check mt-3">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="agree"
+              formControlName="agree"
+            />
+            <label class="form-check-label" for="agree"
+              >我已閱讀並同意報名須知</label
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex justify-content-center">
+        <button type="submit" class="btn btn-cta" [disabled]="submitDisabled">
+          {{ submitting ? "送出中…" : "確定報名" }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============= 彈窗（Bootstrap 簡易樣板，不需外掛） ============= -->
+<div
+  *ngIf="couponModalOpen"
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">選擇可使用的折價券</h5>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="closeCouponPicker()"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="availableCoupons.length === 0" class="text-muted">
+          目前沒有可使用的折價券
+        </div>
+
+        <div class="table-responsive" *ngIf="availableCoupons.length > 0">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>票券名稱</th>
+                <th style="width: 12%">金額</th>
+                <th style="width: 22%">開始日期</th>
+                <th style="width: 22%">結束日期</th>
+                <th style="width: 12%" class="text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let c of availableCoupons"
+                (click)="pickCoupon(c)"
+                [class.table-active]="selectedCoupon?.ruleId === c.ruleId"
+                style="cursor: pointer"
+              >
+                <td>{{ c.ruleName }}</td>
+                <td class="fw-bold">$ {{ c.amount }}</td>
+                <td>{{ c.validFrom | date : "yyyy/MM/dd HH:mm" }}</td>
+                <td>{{ c.validTo | date : "yyyy/MM/dd HH:mm" }}</td>
+                <td class="text-center">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="pickCoupon(c)"
+                  >
+                    選取
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 已選擇提示 -->
+        <div *ngIf="selectedCoupon" class="alert alert-success py-2">
+          已選擇：<strong>{{ selectedCoupon.ruleName }}</strong
+          >（折抵 ${{ selectedCoupon.amount }}）
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="closeCouponPicker()"
+        >
+          關閉
+        </button>
+        <button
+          type="button"
+          class="btn btn-success"
+          [disabled]="!selectedCoupon"
+          (click)="applyCoupon()"
+        >
+          套用折價券
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 背景遮罩 -->
+<div *ngIf="couponModalOpen" class="modal-backdrop fade show"></div>

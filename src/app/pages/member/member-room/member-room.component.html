@@ -1,0 +1,80 @@
+<div class="card custom-card-width" *ngIf="!isLoading; else loadingTemplate">
+  <div class="card-header">
+    我的房間
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-12 col-md-4">
+        <div class="room-images">
+          <ng-container *ngIf="roomImages.length > 0; else noImage">
+            <img *ngFor="let image of roomImages; let i = index" [src]="getImageUrl(image)" alt="房間照片 {{ i + 1 }}">
+          </ng-container>
+          <ng-template #noImage>
+            <div class="text-center">無房間照片</div>
+          </ng-template>
+        </div>
+      </div>
+      <div class="col-12 col-md-8">
+        <dl class="row">
+          <div class="col-12">
+            <!-- <dt class="col-sm-4">姓名：</dt>
+            <dd class="col-sm-8">{{ Member.fName || '未提供' }}</dd>
+            <dt class="col-sm-4">身分證：</dt>
+            <dd class="col-sm-8">{{ Member.fIdNumber || '無' }}</dd> -->
+            <dt class="col-sm-4">房號：</dt>
+            <dd class="col-sm-8">{{ RoomTable.fRoomName || '無' }}</dd>
+            <dt class="col-sm-4">房名：</dt>
+            <dd class="col-sm-8">{{ RoomTable.fRoomAlias || '無' }}</dd>
+          </div>
+          <div class="col-12">
+            <dt class="col-sm-4">房間類型：</dt>
+            <dd class="col-sm-8">{{ RoomTable.fRoomType === null ? '無' : (RoomTable.fRoomType ? '單人房' : '多人房') }}</dd>
+            <dt class="col-sm-4">床位編號：</dt>
+            <dd class="col-sm-8">{{ RoomBed.fBedCode || '無' }}</dd>
+            <dt class="col-sm-4">房間價格：</dt>
+            <dd class="col-sm-8">{{ RoomTable.fRoomPrice ? `NT $${RoomTable.fRoomPrice} 元/月` : '無' }}</dd>
+            <!-- 繳費狀態 -->
+            <dl class="row">
+              <dt class="col-sm-3">繳款狀態：</dt>
+              <dd class="col-sm-9">
+                <ng-container *ngIf="RoomOccupancy; else noRecord">
+                  <span *ngIf="RoomOccupancy.fBillingStatus" class="text-success">已繳費，本月無須繳費</span>
+                  <span *ngIf="!RoomOccupancy.fBillingStatus" class="text-danger">未繳費，請盡速繳費</span>
+                </ng-container>
+                <ng-template #noRecord>
+                  <span class="text-warning">無紀錄</span>
+                </ng-template>
+              </dd>
+
+              <!--上次繳費時間 (從最新 PaymentHistory 取) -->
+              <dt class="col-sm-3">上次繳費時間：</dt>
+              <dd class="col-sm-9">{{ lastBillingDate ? (lastBillingDate | date:'yyyy-MM-dd') : '無紀錄' }}</dd>
+
+              <!--下次繳費時間 (計算: 上次 + 30 天) -->
+              <dt class="col-sm-3">下次繳費時間：</dt>
+              <dd class="col-sm-9">{{ nextBillingDate ? (nextBillingDate | date:'yyyy-MM-dd') : '無紀錄' }}</dd>
+
+              <!--延期繳費按鈕 -->
+              <dt class="col-sm-3">快速繳費：</dt>
+              <dd class="col-sm-9">
+                <ng-container *ngIf="!RoomOccupancy?.fBillingStatus && !isLoading && hasRoomData">
+                  <button class="btn btn-primary" (click)="showPaymentPopup()">線上繳費</button>
+                </ng-container>
+                <span *ngIf="RoomOccupancy?.fBillingStatus" class="text-muted">暫時無須繳費</span>
+              </dd>
+            </dl>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">加載中...</span>
+    </div>
+  </div>
+</ng-template>
